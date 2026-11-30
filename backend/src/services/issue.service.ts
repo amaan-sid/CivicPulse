@@ -20,10 +20,11 @@ export class IssueService {
       throw new Error("Society not found");
     }
 
+    const escapedTitle = data.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const existingIssue = await Issue.findOne({
       society: societyId,
       category: data.category,
-      title: { $regex: `^${data.title}$`, $options: "i" },
+      title: { $regex: `^${escapedTitle}$`, $options: "i" },
       status: { $ne: "resolved" },
     });
 
@@ -147,7 +148,11 @@ export class IssueService {
     return overdueIssues.length;
   }
 
-  static async getSocietyIssues(societyId: string) {
+  static async getSocietyIssues(societyId?: string) {
+    if (!societyId) {
+      return [];
+    }
+
     await this.checkAndEscalateOverdueIssues(societyId);
 
     const ONE_DAY_AGO = new Date(Date.now() - 24 * 60 * 60 * 1000);

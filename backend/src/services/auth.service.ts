@@ -18,20 +18,22 @@ export class AuthService {
     const user = await User.findById(userId);
     if (!user) return null;
 
-    const memberships = await Membership.find({
+    const rawMemberships = await Membership.find({
       userId: user._id,
     })
       .select("societyId role")
       .populate("societyId", "name code");
 
+    const memberships = rawMemberships.filter((m) => Boolean(m.societyId));
+
     const currentMembership =
       memberships.find((membership) => {
-        const societyId = (membership.societyId as any)._id || membership.societyId;
-        return societyId.toString() === user.currentSocietyId?.toString();
+        const societyId = (membership.societyId as any)?._id || membership.societyId;
+        return societyId?.toString() === user.currentSocietyId?.toString();
       }) || memberships[0];
 
     const currentSocietyId = currentMembership
-      ? (currentMembership.societyId as any)._id || currentMembership.societyId
+      ? (currentMembership.societyId as any)?._id || currentMembership.societyId
       : user.currentSocietyId;
 
     return {

@@ -3,7 +3,18 @@ import { IssueService } from "@/services/issue.service";
 import mongoose from "mongoose";
 
 export class DashboardService {
-  static async getStats(societyId: string) {
+  static async getStats(societyId?: string) {
+    if (!societyId || !mongoose.Types.ObjectId.isValid(societyId)) {
+      return {
+        totalIssues: 0,
+        openIssues: 0,
+        resolvedIssues: 0,
+        breachedIssues: 0,
+        highPriorityIssues: 0,
+        categoryDistribution: [],
+      };
+    }
+
     await IssueService.checkAndEscalateOverdueIssues(societyId);
 
     const ONE_DAY_AGO = new Date(Date.now() - 24 * 60 * 60 * 1000);
