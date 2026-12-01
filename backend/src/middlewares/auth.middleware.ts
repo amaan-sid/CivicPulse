@@ -27,12 +27,12 @@ export const protect = async (req: Request, res: Response, next: NextFunction) =
     const memberships = await Membership.find({ userId: user._id }).select("societyId role");
     const currentMembership =
       memberships.find((membership) => (
-        membership.societyId.toString() === user.currentSocietyId?.toString()
+        membership.societyId?.toString() === user.currentSocietyId?.toString()
       )) || memberships[0];
 
     req.user = {
       id: user._id.toString(),
-      society: currentMembership?.societyId.toString(),
+      society: currentMembership?.societyId?.toString(),
       role: currentMembership?.role,
       platformRole: user.platformRole || "USER",
     };
